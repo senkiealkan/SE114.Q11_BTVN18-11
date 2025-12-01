@@ -1,13 +1,14 @@
 package com.example.todoapp;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
 
 public class ViewTodoActivity extends AppCompatActivity {
 
@@ -25,32 +26,39 @@ public class ViewTodoActivity extends AppCompatActivity {
         TextView textViewDate = findViewById(R.id.textViewDate);
         TextView textViewDeadline = findViewById(R.id.textViewDeadline);
         TextView textViewStatus = findViewById(R.id.textViewStatus);
+        TextView contactsTextView = findViewById(R.id.contactsTextView);
         Button buttonDelete = findViewById(R.id.buttonDelete);
 
         Intent intent = getIntent();
         if (intent != null && intent.getExtras() != null) {
             position = intent.getIntExtra("position", -1);
-            String title = intent.getStringExtra("title");
-            String description = intent.getStringExtra("description");
-            String date = intent.getStringExtra("date");
-            String deadline = intent.getStringExtra("deadline");
-            boolean status = intent.getBooleanExtra("status", false);
+            Todo todo = (Todo) intent.getSerializableExtra("todo");
 
-            textViewTitle.setText("Title: " + title);
-            textViewDescription.setText("Description: " + description);
-            textViewDate.setText("Date: " + date);
-            textViewDeadline.setText("Deadline: " + deadline);
-            textViewStatus.setText("Status: " + (status ? "Completed" : "Pending"));
+            if (todo != null) {
+                textViewTitle.setText("Title: " + todo.getTitle());
+                textViewDescription.setText("Description: " + todo.getDescription());
+                textViewDate.setText("Date: " + todo.getDate());
+                textViewDeadline.setText("Deadline: " + todo.getDeadline());
+                textViewStatus.setText("Status: " + (todo.isStatus() ? "Completed" : "Pending"));
+
+                // Display contacts
+                StringBuilder contactsStr = new StringBuilder("Contacts:\n");
+                if (todo.getContacts() != null && !todo.getContacts().isEmpty()) {
+                    for (Contact contact : todo.getContacts()) {
+                        contactsStr.append(contact.getName()).append(" - ").append(contact.getPhoneNumber()).append("\n");
+                    }
+                } else {
+                    contactsStr.append("No contacts associated.");
+                }
+                contactsTextView.setText(contactsStr.toString());
+            }
         }
 
-        buttonDelete.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("position", position);
-                setResult(RESULT_OK, resultIntent);
-                finish();
-            }
+        buttonDelete.setOnClickListener(v -> {
+            Intent resultIntent = new Intent();
+            resultIntent.putExtra("position", position);
+            setResult(RESULT_OK, resultIntent);
+            finish();
         });
     }
 

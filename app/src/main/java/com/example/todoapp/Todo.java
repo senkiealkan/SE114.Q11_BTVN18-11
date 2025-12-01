@@ -1,6 +1,7 @@
 package com.example.todoapp;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class Todo implements Serializable {
     private String title;
@@ -8,6 +9,7 @@ public class Todo implements Serializable {
     private String date;
     private String deadline;
     private boolean status;
+    private ArrayList<Contact> contacts;
 
     public Todo(String title, String description, String date, String deadline, boolean status) {
         this.title = title;
@@ -15,6 +17,17 @@ public class Todo implements Serializable {
         this.date = date;
         this.deadline = deadline;
         this.status = status;
+        this.contacts = new ArrayList<>(); // Initialize the list
+    }
+
+    // Overloaded constructor for todos with contacts
+    public Todo(String title, String description, String date, String deadline, boolean status, ArrayList<Contact> contacts) {
+        this.title = title;
+        this.description = description;
+        this.date = date;
+        this.deadline = deadline;
+        this.status = status;
+        this.contacts = contacts;
     }
 
     public String getTitle() {
@@ -55,5 +68,13 @@ public class Todo implements Serializable {
 
     public void setStatus(boolean status) {
         this.status = status;
+    }
+
+    public ArrayList<Contact> getContacts() {
+        return contacts;
+    }
+
+    public void setContacts(ArrayList<Contact> contacts) {
+        this.contacts = contacts;
     }
 }

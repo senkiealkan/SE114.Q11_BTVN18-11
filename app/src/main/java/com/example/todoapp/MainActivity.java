@@ -53,11 +53,7 @@ public class MainActivity extends AppCompatActivity {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             Todo selectedTodo = todoList.get(position);
             Intent intent = new Intent(MainActivity.this, ViewTodoActivity.class);
-            intent.putExtra("title", selectedTodo.getTitle());
-            intent.putExtra("description", selectedTodo.getDescription());
-            intent.putExtra("date", selectedTodo.getDate());
-            intent.putExtra("deadline", selectedTodo.getDeadline());
-            intent.putExtra("status", selectedTodo.isStatus());
+            intent.putExtra("todo", selectedTodo); // Pass the whole object
             intent.putExtra("position", position);
             startActivityForResult(intent, VIEW_TODO_REQUEST);
         });
