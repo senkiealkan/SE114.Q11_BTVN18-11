@@ -8,11 +8,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.ArrayList;
-
 public class ViewTodoActivity extends AppCompatActivity {
 
-    private int position;
+    private TodoDatabaseHelper dbHelper;
+    private Todo currentTodo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,6 +19,7 @@ public class ViewTodoActivity extends AppCompatActivity {
         setContentView(R.layout.activity_view_todo);
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        dbHelper = new TodoDatabaseHelper(this);
 
         TextView textViewTitle = findViewById(R.id.textViewTitle);
         TextView textViewDescription = findViewById(R.id.textViewDescription);
@@ -31,20 +31,19 @@ public class ViewTodoActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
         if (intent != null && intent.getExtras() != null) {
-            position = intent.getIntExtra("position", -1);
-            Todo todo = (Todo) intent.getSerializableExtra("todo");
+            currentTodo = (Todo) intent.getSerializableExtra("todo");
 
-            if (todo != null) {
-                textViewTitle.setText("Title: " + todo.getTitle());
-                textViewDescription.setText("Description: " + todo.getDescription());
-                textViewDate.setText("Date: " + todo.getDate());
-                textViewDeadline.setText("Deadline: " + todo.getDeadline());
-                textViewStatus.setText("Status: " + (todo.isStatus() ? "Completed" : "Pending"));
+            if (currentTodo != null) {
+                textViewTitle.setText("Title: " + currentTodo.getTitle());
+                textViewDescription.setText("Description: " + currentTodo.getDescription());
+                textViewDate.setText("Date: " + currentTodo.getDate());
+                textViewDeadline.setText("Deadline: " + currentTodo.getDeadline());
+                textViewStatus.setText("Status: " + (currentTodo.isStatus() ? "Completed" : "Pending"));
 
                 // Display contacts
                 StringBuilder contactsStr = new StringBuilder("Contacts:\n");
-                if (todo.getContacts() != null && !todo.getContacts().isEmpty()) {
-                    for (Contact contact : todo.getContacts()) {
+                if (currentTodo.getContacts() != null && !currentTodo.getContacts().isEmpty()) {
+                    for (Contact contact : currentTodo.getContacts()) {
                         contactsStr.append(contact.getName()).append(" - ").append(contact.getPhoneNumber()).append("\n");
                     }
                 } else {
@@ -55,10 +54,11 @@ public class ViewTodoActivity extends AppCompatActivity {
         }
 
         buttonDelete.setOnClickListener(v -> {
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("position", position);
-            setResult(RESULT_OK, resultIntent);
-            finish();
+            if (currentTodo != null) {
+                dbHelper.deleteTodo(currentTodo.getId());
+                setResult(RESULT_OK); // Signal that a change was made
+                finish();
+            }
         });
     }
 

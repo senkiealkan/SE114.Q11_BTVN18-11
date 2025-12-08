@@ -16,9 +16,10 @@ import java.util.ArrayList;
 public class EditTodoActivity extends AppCompatActivity {
 
     private static final int SELECT_CONTACTS_REQUEST = 102;
-    private int position;
+    private Todo currentTodo;
     private ArrayList<Contact> selectedContacts = new ArrayList<>();
     private TextView selectedContactsTextView;
+    private TodoDatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +27,7 @@ public class EditTodoActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_todo);
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        dbHelper = new TodoDatabaseHelper(this);
 
         EditText editTextTitle = findViewById(R.id.editTextTitle);
         EditText editTextDescription = findViewById(R.id.editTextDescription);
@@ -38,17 +40,16 @@ public class EditTodoActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
         if (intent != null && intent.getExtras() != null) {
-            position = intent.getIntExtra("position", -1);
-            Todo todo = (Todo) intent.getSerializableExtra("todo");
+            currentTodo = (Todo) intent.getSerializableExtra("todo");
 
-            if (todo != null) {
-                editTextTitle.setText(todo.getTitle());
-                editTextDescription.setText(todo.getDescription());
-                editTextDate.setText(todo.getDate());
-                editTextDeadline.setText(todo.getDeadline());
-                checkBoxStatus.setChecked(todo.isStatus());
-                if (todo.getContacts() != null) {
-                    selectedContacts.addAll(todo.getContacts());
+            if (currentTodo != null) {
+                editTextTitle.setText(currentTodo.getTitle());
+                editTextDescription.setText(currentTodo.getDescription());
+                editTextDate.setText(currentTodo.getDate());
+                editTextDeadline.setText(currentTodo.getDeadline());
+                checkBoxStatus.setChecked(currentTodo.isStatus());
+                if (currentTodo.getContacts() != null) {
+                    selectedContacts.addAll(currentTodo.getContacts());
                     updateSelectedContactsTextView();
                 }
             }
@@ -66,12 +67,16 @@ public class EditTodoActivity extends AppCompatActivity {
             String deadline = editTextDeadline.getText().toString();
             boolean status = checkBoxStatus.isChecked();
 
-            Todo updatedTodo = new Todo(title, description, date, deadline, status, selectedContacts);
+            currentTodo.setTitle(title);
+            currentTodo.setDescription(description);
+            currentTodo.setDate(date);
+            currentTodo.setDeadline(deadline);
+            currentTodo.setStatus(status);
+            currentTodo.setContacts(selectedContacts);
 
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("updatedTodo", updatedTodo);
-            resultIntent.putExtra("position", position);
-            setResult(RESULT_OK, resultIntent);
+            dbHelper.updateTodo(currentTodo);
+
+            setResult(RESULT_OK);
             finish();
         });
     }

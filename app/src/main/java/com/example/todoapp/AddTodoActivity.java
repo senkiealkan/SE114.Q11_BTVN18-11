@@ -18,6 +18,7 @@ public class AddTodoActivity extends AppCompatActivity {
     private static final int SELECT_CONTACTS_REQUEST = 102;
     private ArrayList<Contact> selectedContacts = new ArrayList<>();
     private TextView selectedContactsTextView;
+    private TodoDatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +26,8 @@ public class AddTodoActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_todo);
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        dbHelper = new TodoDatabaseHelper(this);
 
         EditText editTextTitle = findViewById(R.id.editTextTitle);
         EditText editTextDescription = findViewById(R.id.editTextDescription);
@@ -48,10 +51,9 @@ public class AddTodoActivity extends AppCompatActivity {
             boolean status = checkBoxStatus.isChecked();
 
             Todo newTodo = new Todo(title, description, date, deadline, status, selectedContacts);
+            dbHelper.addTodo(newTodo);
 
-            Intent intent = new Intent();
-            intent.putExtra("newTodo", newTodo);
-            setResult(RESULT_OK, intent);
+            setResult(RESULT_OK);
             finish();
         });
     }
